@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  # 1. MongoDB szolgáltatás
+  mongo_db:
+    image: mongo:latest
+    container_name: local-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  # 2. Python alkalmazás szolgáltatás
+  python_app:
+    build: .
+    container_name: finance_app
+    restart: always
+    depends_on:
+      - mongo_db
+    environment:
+      - MONGO_URI=mongodb://mongo_db:27017/
+#web api szolgáltatás
+  web_api:
+    build: .
+    container_name: finance_api
+    restart: always
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mongo_db
+    environment:
+      - MONGO_URI=mongodb://mongo_db:27017/
+    command: uvicorn APIExport:app --host 0.0.0.0 --port 8000
+
+volumes:
+  mongo_data:

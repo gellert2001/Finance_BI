@@ -1,0 +1,6 @@
+pymongo
+pandas
+yfinance
+requests
+fastapi
+uvicorn
