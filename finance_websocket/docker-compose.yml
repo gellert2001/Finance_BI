@@ -19,6 +19,7 @@ services:
       - mongo_db
     environment:
       - MONGO_URI=mongodb://mongo_db:27017/
+      - HF_TOKEN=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
 #web api szolgáltatás
   web_api:
     build: .

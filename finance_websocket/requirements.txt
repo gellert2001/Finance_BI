@@ -4,3 +4,10 @@ yfinance
 requests
 fastapi
 uvicorn
+scikit-learn
+statsmodels
+torch
+newsapi-python
+typing
+transformers
+datetime

@@ -8,8 +8,11 @@ import time
 from io import StringIO
 from APIExport import APIExport
 from db import load_data_to_mongo
+from db import getSymbolsFromMongo, getCompanyNameBySymbol
 from pymongo import MongoClient
-
+from anomalies import detect_anomalies_sklearn
+from forecast import generate_price_forecast
+from SentimentPipeline import run_sentiment_pipeline
 def job():
     print("Job is running...")
 
@@ -33,7 +36,17 @@ def job():
 
     print("load json to localhost:8000/api/data")
 
+    print("detect anolaies")
+    detect_anomalies_sklearn(df, client)
+    print("Anomaly detection completed.")
 
+    print("forecast and sentiments")
+    symbols = getSymbolsFromMongo(client)
+    
+    for symbol in symbols:
+        print(f"Generating forecast for {symbol}...")
+        generate_price_forecast(symbol, client, steps_ahead=15)
+        run_sentiment_pipeline(ticker=symbol, company_name=getCompanyNameBySymbol(client, symbol))
     print("Job completed.")
    
 def get_sp500_full_data():
