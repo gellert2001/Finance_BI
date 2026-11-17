@@ -1,7 +1,5 @@
-version: '3.8'
-
 services:
-  # 1. MongoDB szolgáltatás
+  # 1. MongoDB adatbázis
   mongo_db:
     image: mongo:latest
     container_name: local-mongo
@@ -10,9 +8,11 @@ services:
     volumes:
       - mongo_data:/data/db
 
-  # 2. Python alkalmazás szolgáltatás
+  # 2. Python háttéralkalmazás
   python_app:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile.app
     container_name: finance_app
     restart: always
     depends_on:
@@ -20,9 +20,12 @@ services:
     environment:
       - MONGO_URI=mongodb://mongo_db:27017/
       - HF_TOKEN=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
-#web api szolgáltatás
+
+  # 3. Web API szolgáltatás
   web_api:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile.api
     container_name: finance_api
     restart: always
     ports:
@@ -31,7 +34,6 @@ services:
       - mongo_db
     environment:
       - MONGO_URI=mongodb://mongo_db:27017/
-    command: uvicorn APIExport:app --host 0.0.0.0 --port 8000
 
 volumes:
   mongo_data:

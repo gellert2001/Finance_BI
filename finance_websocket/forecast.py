@@ -4,23 +4,11 @@ from pymongo import MongoClient
 from statsmodels.tsa.arima.model import ARIMA
 
 
-def generate_price_forecast(
-    symbol: str, client: MongoClient, steps_ahead: int = 15
-):
-  db = client["finance_data"]
-  company_col = db["company_data"]
-  forecast_col = db["forecasts"]
-
+def generate_price_forecast(symbol, prices, steps_ahead):
+  print(f"[{symbol}] Nyers sorok száma: {len(prices)}")
   # 1. Utolsó 60-120 perc adatainak lekérése
-  cursor = company_col.find({"Symbol": symbol}).sort("TimeStamp", -1).limit(100)
-  historical_data = list(cursor)
-
-  if len(historical_data) < 30:
-    print(f"⚠️ Nincs elég adat a(z) {symbol} előrejelzéséhez.")
-    return
-
-  # DataFrame összeállítása és időrendbe rendezése
-  df = pd.DataFrame(historical_data)
+    # DataFrame összeállítása és időrendbe rendezése
+  df = pd.DataFrame(prices)
   # 2. Időbélyegek konvertálása és index beállítása
   df["TimeStamp"] = pd.to_datetime(df["TimeStamp"])
   df = df.sort_values("TimeStamp")
@@ -49,6 +37,8 @@ def generate_price_forecast(
 
     last_timestamp = prices.index[-1]
 
+
+    forecast = []
     # 4. Eredmények elmentése a MongoDB-be
     for i in range(steps_ahead):
       future_time = last_timestamp + timedelta(minutes=i + 1)
@@ -65,15 +55,17 @@ def generate_price_forecast(
           "Model": "ARIMA(1,1,1)",
           "GeneratedAt": datetime.now(),
       }
-
+      '''
       # Frissítés vagy beszúrás a célidőpont szerint
       forecast_col.update_one(
           {"Symbol": symbol, "TargetTimeStamp": future_time},
           {"$set": forecast_doc},
           upsert=True,
       )
+      '''
+      forecast.append({"Symbol": symbol, "TargetTimeStamp": future_time, "$set": forecast_doc})
 
-    print(f"🔮 Sikeres előrejelzés: {symbol} ({steps_ahead} perccel előre)")
+    return forecast
 
   except Exception as e:
     print(f"❌ Hiba a modelltáplálás során ({symbol}): {e}")

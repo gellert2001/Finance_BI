@@ -1,4 +1,4 @@
-+from newsapi import NewsApiClient
+from newsapi import NewsApiClient
 from typing import List, Dict, Any
 from datetime import datetime
 class NewsFetcher:

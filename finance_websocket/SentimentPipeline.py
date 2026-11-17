@@ -1,15 +1,18 @@
 from NewsFetcher import NewsFetcher  # A korábban megírt modulod
 from SentimentAnalyzer import SentimentAnalyzer
-from NewsRepository import NewsRepository
 
 def run_sentiment_pipeline(ticker: str, company_name: str):
     # 1. Modulok inicializálása
     fetcher = NewsFetcher()
     analyzer = SentimentAnalyzer()
-    repo = NewsRepository(mongo_uri=None)
 
     # 2. Hírek lekérése (NewsFetcher)
-    query = f'("{company_name}" OR "{ticker}") AND (stock OR earnings OR market)'
+    if len(ticker)>=3:
+        query = f'("{company_name}" OR "{ticker}") AND (stock OR earnings OR market)'
+    else:
+        query = f'("{company_name}") AND (stock OR earnings OR market)'
+    
+
     articles = fetcher.fetch_articles(query=query, page_size=5)
 
     if not articles:
@@ -19,6 +22,7 @@ def run_sentiment_pipeline(ticker: str, company_name: str):
     # 3. AI Szentiment Elemzés (SentimentAnalyzer)
     print("\n[Pipeline] FinBERT elemzés futtatása a cikkeken...")
     for art in articles:
+
         # Cím és leírás összefűzése a kontextus miatt
         full_text = f"{art['title'] or ''}. {art['description'] or ''}"
         
@@ -27,5 +31,6 @@ def run_sentiment_pipeline(ticker: str, company_name: str):
         art["sentiment"] = analyzer.analyze_text(full_text)
 
     # 4. Mentés a MongoDB-be (NewsRepository)
-    repo.save_analyzed_articles(articles)
+   ## repo.save_analyzed_articles(articles)
+    return articles  # Visszatér a feldolgozott cikkek listájával
 
