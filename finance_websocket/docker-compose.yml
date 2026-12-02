@@ -20,6 +20,13 @@ services:
     environment:
       - MONGO_URI=mongodb://mongo_db:27017/
       - HF_TOKEN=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
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
 
   # 3. Web API szolgáltatás
   web_api:
@@ -34,6 +41,8 @@ services:
       - mongo_db
     environment:
       - MONGO_URI=mongodb://mongo_db:27017/
+      - GENAI_API_KEY=AQ.Ab8RN6L2IZdoMrsxOZZKHndx3zChjmKVVqSx1_68bCAC81toAA
+
 
 volumes:
   mongo_data:

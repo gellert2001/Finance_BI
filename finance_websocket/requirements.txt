@@ -11,3 +11,4 @@ newsapi-python
 typing
 transformers
 datetime
+google-genai

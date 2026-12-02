@@ -23,6 +23,7 @@
   <ItemGroup>
     <Compile Include="db.py" />
     <Compile Include="finance_websocket.py" />
+    <Compile Include="SignalEngine.py" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Dockerfile.api" />

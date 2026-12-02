@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Financial BI Analytics – Power BI Riportok</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --border: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .brand h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        .brand p {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-top: 0.2rem;
+        }
+
+        nav.report-tabs {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+            .tab-btn:hover {
+                color: var(--text);
+                border-color: var(--accent);
+            }
+
+            .tab-btn.active {
+                background-color: var(--accent);
+                color: #0f172a;
+                border-color: var(--accent);
+                font-weight: 600;
+            }
+
+        main {
+            flex: 1;
+            padding: 1.5rem 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-width: 1600px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .report-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+            .report-meta h2 {
+                font-size: 1.1rem;
+                font-weight: 600;
+            }
+
+            .report-meta span {
+                font-size: 0.85rem;
+                color: var(--muted);
+            }
+
+        .iframe-wrapper {
+            position: relative;
+            width: 100%;
+            flex: 1;
+            min-height: 75vh;
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+        }
+
+        iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <h1>S&amp;P 500 Financial BI Dashboard</h1>
+            <p>Valós idejű árfolyamok, ARIMA előrejelzések, anomáliák és FinBERT szentiment elemzés</p>
+        </div>
+
+        <nav class="report-tabs" id="tabs">
+            <button class="tab-btn active" data-report="overview">Piaci Áttekintés &amp; Árfolyamok</button>
+            <button class="tab-btn" data-report="forecast">ARIMA Előrejelzés &amp; Anomáliák</button>
+            <button class="tab-btn" data-report="sentiment">FinBERT Hírszentiment</button>
+        </nav>
+    </header>
+
+    <main>
+        <div class="report-meta">
+            <h2 id="report-title">Piaci Áttekintés &amp; Árfolyamok</h2>
+            <span id="report-desc">Forrás: MongoDB + FastAPI • Frissítés: 15 perces intervallum</span>
+        </div>
+
+        <div class="iframe-wrapper">
+            <iframe id="pbi-frame"
+                    title="Power BI Report"
+                    src="IDE_MASOLD_A_POWER_BI_EMBED_URLT_1"
+                    allowfullscreen="true">
+            </iframe>
+        </div>
+    </main>
+
+    <script>
+    const reports = {
+      overview: {
+        title: "Piaci Áttekintés & Árfolyamok",
+        desc: "50 S&P 500 részvény valós idejű árfolyama és kereskedési volumene",
+        url: "IDE_MASOLD_A_POWER_BI_EMBED_URLT_1"
+      },
+      forecast: {
+        title: "ARIMA Előrejelzés & Anomáliák",
+        desc: "15 perces előrejelzett sávok (Lower/Upper Bound) és Isolation Forest kiugrások",
+        url: "IDE_MASOLD_A_POWER_BI_EMBED_URLT_2"
+      },
+      sentiment: {
+        title: "FinBERT Hírszentiment Elemzés",
+        desc: "ProsusAI/finbert alapú hírelemzés és BUY / HOLD / SELL jelzések",
+        url: "IDE_MASOLD_A_POWER_BI_EMBED_URLT_3"
+      }
+    };
+
+    const buttons = document.querySelectorAll(".tab-btn");
+    const frame = document.getElementById("pbi-frame");
+    const titleEl = document.getElementById("report-title");
+    const descEl = document.getElementById("report-desc");
+
+    buttons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        buttons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        const selected = reports[btn.dataset.report];
+        titleEl.textContent = selected.title;
+        descEl.textContent = selected.desc;
+        frame.src = selected.url;
+      });
+    });
+    </script>
+    <script src="/webSite/chatBot.js" defer></script>
+</body>
+</html>

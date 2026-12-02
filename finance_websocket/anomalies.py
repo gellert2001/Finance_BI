@@ -4,30 +4,29 @@ from sklearn.ensemble import IsolationForest
 
 
 def detect_anomalies_sklearn(prices_list, contamination=0.03):
+    print("🔍 [Scikit-Learn] Anomália detektálás folyamatban...")
     symbol = "N/A"
     detected_anomalies = []
 
     if not prices_list:
         return detected_anomalies
+
     try:
-        # Ha mégis DataFrame érkezne, listává alakítjuk; ha már lista, marad
         records = (
             prices_list.to_dict(orient="records")
             if isinstance(prices_list, pd.DataFrame)
             else prices_list
         )
 
-        for company in records:
-            symbol = company["Symbol"]
-            current_price = company["Price"]
-            current_volume = company["Volume"]
+        # Egyedi tickerek kigyűjtése (hogy ne fusson le ugyanarra a cégre 50x)
+        unique_symbols = list(dict.fromkeys(r["Symbol"] for r in records if "Symbol" in r))
 
-            # 1. Előzmények lekérése az új 'prices' kollekcióból
-            historical_data = list(
-                prices_list.find({"Symbol": symbol})
-                .sort("TimeStamp", -1)
-                .limit(50)
-            )
+        for symbol in unique_symbols:
+            # 1. Előzmények szűrése a memóriában lévő listából (legfrissebb 50 rekord)
+            symbol_records = [r for r in records if r.get("Symbol") == symbol]
+            historical_data = sorted(
+                symbol_records, key=lambda x: x["TimeStamp"], reverse=True
+            )[:50]
 
             if len(historical_data) < 20:
                 continue
@@ -61,8 +60,8 @@ def detect_anomalies_sklearn(prices_list, contamination=0.03):
 
                 anomaly_doc = {
                     "Symbol": symbol,
-                    "Price": current_price,
-                    "Volume": current_volume,
+                    "Price": float(latest_record["Price"]),
+                    "Volume": float(latest_record["Volume"]),
                     "PriceChangePct": round(float(price_change), 2),
                     "AnomalyType": anomaly_type,
                     "AnomalyScore": round(float(latest_record["Score"]), 4),
