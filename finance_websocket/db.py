@@ -30,6 +30,11 @@ class MongoDBHandler:
         collection = self.db["signals"]
         return collection.find_one({"Symbol": symbol}, sort=[("GeneratedAt", -1)])
   
+    def get_prices(self):
+        print("Fetching recent prices from MongoDB...")
+        collection = self.db["prices"]
+        
+        return list(collection.find().sort("TimeStamp", -1))
 
     def get_collection(self, collection_name: str):
         return self.db[collection_name]
@@ -84,15 +89,20 @@ class MongoDBHandler:
 
     def load_anomalies_to_mongo(self, anomalies):
         print(f"🔍 [Scikit-Learn] {len(anomalies)} anomália detektálva és mentésre kerül a MongoDB-be.")
+        collection = self.db["anomalies"]
+        collection.delete_many({})
         if anomalies:
-            self.db["anomalies"].insert_many(anomalies)
+            collection.insert_many(anomalies)
 
     def load_prices_to_mongo(self, prices):
         if prices:
             self.db["prices"].insert_many(prices)
 
     def load_company_data_to_mongo(self, df):
+
         collection = self.db["company_data"]
+        if collection.count_documents({}) > 0:
+            return
         records = df.to_dict(orient="records")
         if records:
             collection.insert_many(records)

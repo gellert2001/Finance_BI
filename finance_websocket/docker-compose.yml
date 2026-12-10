@@ -42,7 +42,13 @@ services:
     environment:
       - MONGO_URI=mongodb://mongo_db:27017/
       - GENAI_API_KEY=AQ.Ab8RN6L2IZdoMrsxOZZKHndx3zChjmKVVqSx1_68bCAC81toAA
-
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: finance_tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://host.docker.internal:8000
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
 volumes:
   mongo_data:

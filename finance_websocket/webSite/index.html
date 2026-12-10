@@ -143,63 +143,14 @@
         </div>
 
         <nav class="report-tabs" id="tabs">
-            <button class="tab-btn active" data-report="overview">Piaci Áttekintés &amp; Árfolyamok</button>
-            <button class="tab-btn" data-report="forecast">ARIMA Előrejelzés &amp; Anomáliák</button>
-            <button class="tab-btn" data-report="sentiment">FinBERT Hírszentiment</button>
+            
         </nav>
     </header>
 
     <main>
-        <div class="report-meta">
-            <h2 id="report-title">Piaci Áttekintés &amp; Árfolyamok</h2>
-            <span id="report-desc">Forrás: MongoDB + FastAPI • Frissítés: 15 perces intervallum</span>
-        </div>
-
         <div class="iframe-wrapper">
-            <iframe id="pbi-frame"
-                    title="Power BI Report"
-                    src="IDE_MASOLD_A_POWER_BI_EMBED_URLT_1"
-                    allowfullscreen="true">
-            </iframe>
-        </div>
+            <iframe title="önlab" width="600" height="373.5" src="https://app.powerbi.com/view?r=eyJrIjoiZGI0YzMyNTAtNDY4Zi00Y2UxLTg2MTctMGY0ZmVlMDQxZjFlIiwidCI6IjZhMzU0OGFiLTc1NzAtNDI3MS05MWE4LTU4ZGEwMDY5NzAyOSIsImMiOjh9" frameborder="0" allowFullScreen="true"></iframe><iframe title="önlab" width="600" height="373.5" src="https://app.powerbi.com/view?r=eyJrIjoiZGI0YzMyNTAtNDY4Zi00Y2UxLTg2MTctMGY0ZmVlMDQxZjFlIiwidCI6IjZhMzU0OGFiLTc1NzAtNDI3MS05MWE4LTU4ZGEwMDY5NzAyOSIsImMiOjh9" frameborder="0" allowFullScreen="true"></iframe>        </div>
     </main>
-
-    <script>
-    const reports = {
-      overview: {
-        title: "Piaci Áttekintés & Árfolyamok",
-        desc: "50 S&P 500 részvény valós idejű árfolyama és kereskedési volumene",
-        url: "IDE_MASOLD_A_POWER_BI_EMBED_URLT_1"
-      },
-      forecast: {
-        title: "ARIMA Előrejelzés & Anomáliák",
-        desc: "15 perces előrejelzett sávok (Lower/Upper Bound) és Isolation Forest kiugrások",
-        url: "IDE_MASOLD_A_POWER_BI_EMBED_URLT_2"
-      },
-      sentiment: {
-        title: "FinBERT Hírszentiment Elemzés",
-        desc: "ProsusAI/finbert alapú hírelemzés és BUY / HOLD / SELL jelzések",
-        url: "IDE_MASOLD_A_POWER_BI_EMBED_URLT_3"
-      }
-    };
-
-    const buttons = document.querySelectorAll(".tab-btn");
-    const frame = document.getElementById("pbi-frame");
-    const titleEl = document.getElementById("report-title");
-    const descEl = document.getElementById("report-desc");
-
-    buttons.forEach(btn => {
-      btn.addEventListener("click", () => {
-        buttons.forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-
-        const selected = reports[btn.dataset.report];
-        titleEl.textContent = selected.title;
-        descEl.textContent = selected.desc;
-        frame.src = selected.url;
-      });
-    });
-    </script>
     <script src="/webSite/chatBot.js" defer></script>
 </body>
 </html>
