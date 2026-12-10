@@ -42,13 +42,13 @@ An end-to-end financial data ingestion, AI sentiment analysis, forecasting, and 
 
 1. **Clone the repository (`main` branch):**
    git clone -b main [https://github.com/](https://github.com/)<your-username>/finance_websocket.git
-2. **Navigate to the project directory**
+2. **Navigate to the project directory:**
    cd ~/finance_websocket/finance_websocket
-3. **Create your own environment configuration**
+3. **Create your own environment configuration:**
     cp .env.example .env
-4. **Configure environment variables**
+4. **Configure environment variables:**
     open .env and fill your own credentials
-5. **Build and start the sevices**
+5. **Build and start the sevices:**
     docker compose up -d --build
-6. **Verify running containers**
+6. **Verify running containers:**
     docker compose ps
