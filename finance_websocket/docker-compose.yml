@@ -18,13 +18,13 @@ services:
     depends_on:
       - mongo_db
     environment:
-      - MONGO_URI=mongodb://mongo_db:27017/
-      - HF_TOKEN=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
+      - MONGO_URI=${MONGO_URI}
+      - HF_TOKEN=${HF_TOKEN}
     deploy:
       resources:
         reservations:
           devices:
-            - driver: nvidia
+            - driver: nvidia #you must to delete it 
               count: all
               capabilities: [gpu]
 
@@ -40,8 +40,8 @@ services:
     depends_on:
       - mongo_db
     environment:
-      - MONGO_URI=mongodb://mongo_db:27017/
-      - GENAI_API_KEY=AQ.Ab8RN6L2IZdoMrsxOZZKHndx3zChjmKVVqSx1_68bCAC81toAA
+      - MONGO_URI=${MONGO_URI}
+      - GENAI_API_KEY=${GENAI_API_KEY}
   cloudflared:
     image: cloudflare/cloudflared:latest
     container_name: finance_tunnel
